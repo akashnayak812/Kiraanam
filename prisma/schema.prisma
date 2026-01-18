@@ -1,0 +1,154 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Customer {
+  id              String   @id @default(uuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name            String
+  contactNumber   String?
+  email           String?
+  address         String?
+  registrationDate DateTime @default(now())
+  creditLimit     Float    @default(0)
+  currentDebt     Float    @default(0)
+  
+  transactions    Transaction[]
+  payments        Payment[]
+  debtHistory     DebtHistory[]
+  
+  @@index([userId])
+}
+
+model Product {
+  id              String   @id @default(uuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name            String
+  category        String
+  unitPrice       Float
+  stockQuantity   Int
+  reorderLevel    Int      @default(10)
+  supplierInfo    String?
+  
+  transactionItems TransactionItem[]
+  
+  @@index([userId])
+}
+
+model Transaction {
+  id              String   @id @default(uuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  customerId      String
+  customer        Customer @relation(fields: [customerId], references: [id])
+  date            DateTime @default(now())
+  totalAmount     Float
+  amountPaid      Float
+  amountDue       Float
+  status          String   // "PAID", "PARTIAL", "UNPAID"
+  type            String   // "PURCHASE", "RETURN"
+  
+  items           TransactionItem[]
+  payments        Payment[]
+  
+  @@index([userId])
+}
+
+model TransactionItem {
+  id              String      @id @default(uuid())
+  transactionId   String
+  transaction     Transaction @relation(fields: [transactionId], references: [id])
+  productId       String
+  product         Product     @relation(fields: [productId], references: [id])
+  quantity        Int
+  unitPrice       Float
+  subtotal        Float
+}
+
+model Payment {
+  id              String      @id @default(uuid())
+  customerId      String
+  customer        Customer    @relation(fields: [customerId], references: [id])
+  transactionId   String?
+  transaction     Transaction? @relation(fields: [transactionId], references: [id])
+  date            DateTime    @default(now())
+  amount          Float
+  method          String      // "CASH", "CARD", "UPI"
+  reference       String?
+}
+
+model DebtHistory {
+  id              String   @id @default(uuid())
+  customerId      String
+  customer        Customer @relation(fields: [customerId], references: [id])
+  date            DateTime @default(now())
+  description     String
+  changeAmount    Float    // Positive for debt increase, negative for decrease
+  newBalance      Float
+}
+
+model User {
+  id            String          @id @default(uuid())
+  name          String?
+  username      String?         @unique
+  email         String?         @unique
+  emailVerified DateTime?
+  image         String?
+  password      String?
+  role          String          @default("ADMIN")
+  accounts      Account[]
+  sessions      Session[]
+  customers     Customer[]
+  products      Product[]
+  transactions  Transaction[]
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt @default(now())
+}
+
+model Account {
+  id                String  @id @default(uuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+ 
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+ 
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+ 
+  @@unique([provider, providerAccountId])
+}
+ 
+model Session {
+  id           String   @id @default(uuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+ 
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+ 
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+ 
+  @@unique([identifier, token])
+}
