@@ -75,21 +75,6 @@ function SocialButtons() {
     )
 }
 
-function DevLoginButton() {
-    if (process.env.NODE_ENV !== 'development') return null;
-    return (
-        <Button
-            variant="ghost"
-            className="w-full text-xs text-muted-foreground mt-2"
-            onClick={async () => {
-                await loginWithIdToken('DEV_BYPASS_TOKEN_xyz')
-            }}
-        >
-            Developer Bypass (Click if stuck)
-        </Button>
-    )
-}
-
 export default function LoginPage() {
     const [state, formAction, isPending] = useActionState(authenticate, undefined)
 
@@ -161,8 +146,6 @@ export default function LoginPage() {
                                 {isPending ? 'Authenticating...' : 'Sign In'}
                             </Button>
                         </form>
-
-                        <DevLoginButton />
 
                         <div className="relative">
                             <div className="absolute inset-0 flex items-center">

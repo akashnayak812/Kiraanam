@@ -4,7 +4,10 @@ import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { auth } from '@/auth'
 
-const key = new TextEncoder().encode(process.env.JWT_SECRET || 'default_secret_key_change_me')
+if (!process.env.JWT_SECRET) {
+    throw new Error('JWT_SECRET environment variable is required')
+}
+const key = new TextEncoder().encode(process.env.JWT_SECRET)
 
 const cookieOptions = {
     name: 'session',

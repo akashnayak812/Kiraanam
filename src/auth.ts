@@ -29,24 +29,6 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
                 // Scenario 1: Firebase ID Token Login
                 if (idToken && typeof idToken === 'string') {
-                    // DEV BYPASS
-                    if (idToken === 'DEV_BYPASS_TOKEN_xyz') {
-                        console.log("Using Dev Bypass Token")
-                        const email = "dev@example.com"
-                        let user = await prisma.user.findUnique({ where: { email } })
-                        if (!user) {
-                            user = await prisma.user.create({
-                                data: {
-                                    email,
-                                    username: "dev_user",
-                                    name: "Developer",
-                                    role: "ADMIN"
-                                }
-                            })
-                        }
-                        return user
-                    }
-
                     try {
                         console.log("Verifying Firebase ID Token...")
                         
